@@ -1,15 +1,15 @@
 <script lang="ts" setup>
 import type { ${pascalCaseClassName}Api } from '#/api';
 
-import {computed, ref} from 'vue';
+import { computed, ref } from 'vue';
 
-import {useVbenDrawer} from '@vben/common-ui';
+import { useVbenDrawer } from '@vben/common-ui';
 
-import {useVbenForm} from '#/adapter/form';
+import { useVbenForm } from '#/adapter/form';
+import { create${pascalCaseClassName}, update${pascalCaseClassName} } from '#/api';
+import { $t } from '#/locales';
 
-import {create${pascalCaseClassName}, update${pascalCaseClassName}} from '#/api';
-
-import {useFormSchema} from '../data';
+import { useFormSchema } from '../data';
 
 const emits = defineEmits(['success']);
 
@@ -18,7 +18,7 @@ const formData = ref<${pascalCaseClassName}Api.${pascalCaseClassName}DTO>();
 const [Form, formApi] = useVbenForm({
   commonConfig: {
     // 长字段名不换行
-    labelWidth: 120,
+    labelWidth: 140,
   },
   schema: useFormSchema(),
   showDefaultActions: false,

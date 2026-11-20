@@ -1,9 +1,9 @@
 # helium-codegen
 
 ## 项目说明
-基于 [renren-generator](https://gitee.com/renrenio/renren-generator) 二次开发，适配 helium 开发脚手架
+基于 [renren-generator](https://gitee.com/renrenio/renren-generator) 二次开发，适配 Helium 开发脚手架
 
-【[更新记录](https://helium.uncarbon.cc/#/change-log)】
+【[文档站](https://helium.uncarbon.cc/)】
 
 ## 它能做什么？
 1. 生成后端 Java 代码（以 helium-monolith 系统管理模块的角色管理为蓝本，仅生成 CRUD 部分）

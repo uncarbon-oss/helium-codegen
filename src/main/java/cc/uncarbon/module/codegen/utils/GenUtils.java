@@ -56,6 +56,7 @@ public class GenUtils {
         templates.add("template/frontend/api/Api.ts.vm");
         templates.add("template/frontend/views/data.ts.vm");
         templates.add("template/frontend/views/index.vue.vm");
+        templates.add("template/frontend/views/modules/detail.vue.vm");
         templates.add("template/frontend/views/modules/form.vue.vm");
         return templates;
     }
@@ -234,6 +235,10 @@ public class GenUtils {
 
         if (template.contains("index.vue.vm")) {
             return viewPathPrefix + "index.vue";
+        }
+
+        if (template.contains("detail.vue.vm")) {
+            return viewPathPrefix + "modules" + sep + "detail.vue";
         }
 
         if (template.contains("form.vue.vm")) {

@@ -4,7 +4,7 @@ package ${packageName}.adminapi.controller.${moduleName};
 import cc.uncarbon.framework.helium.base.page.PageResult;
 import cc.uncarbon.framework.helium.web.model.response.ApiResult;
 import ${packageName}.commons.constant.ApiPathPrefix;
-import ${packageName}.commons.constant.PermissionPattern;
+import ${packageName}.commons.constant.PermPattern;
 import ${packageName}.commons.model.request.IdRequest;
 import ${packageName}.commons.model.response.IdResponse;
 import ${packageName}.commons.satoken.StpLoginType;
@@ -36,7 +36,10 @@ import java.util.Set;
 @SaCheckLogin(type = StpLoginType.ADMIN)
 public class Admin${pascalCaseClassName}Controller {
 
-    private static final String PERMISSION_PREFIX = "${moduleName}:${kebabCaseClassName}:";
+    /**
+     * 权限码前缀
+     */
+    private static final String PERM_PREFIX = "${moduleName}:${kebabCaseClassName}:";
     static final String BIZ_TYPE = "${comments}管理";
 #if(${onStandaloneArch})
 
@@ -44,7 +47,7 @@ public class Admin${pascalCaseClassName}Controller {
 #end
 
 
-    @SaCheckPermission(type = StpLoginType.ADMIN, value = PERMISSION_PREFIX + PermissionPattern.READ)
+    @SaCheckPermission(type = StpLoginType.ADMIN, value = PERM_PREFIX + PermPattern.READ)
     @Operation(summary = "分页查询")
     @PostMapping(value = "/list")
     public ApiResult<PageResult<${pascalCaseClassName}DTO>> list(@RequestBody @Valid Admin${pascalCaseClassName}ListQuery query) {
@@ -53,7 +56,7 @@ public class Admin${pascalCaseClassName}Controller {
 #end
     }
 
-    @SaCheckPermission(type = StpLoginType.ADMIN, value = PERMISSION_PREFIX + PermissionPattern.READ)
+    @SaCheckPermission(type = StpLoginType.ADMIN, value = PERM_PREFIX + PermPattern.READ)
     @Operation(summary = "详情")
     @PostMapping(value = "/detail")
     public ApiResult<${pascalCaseClassName}DTO> detail(@RequestBody @Valid IdRequest<Long> request) {
@@ -62,7 +65,7 @@ public class Admin${pascalCaseClassName}Controller {
 #end
     }
 
-    @SaCheckPermission(type = StpLoginType.ADMIN, value = PERMISSION_PREFIX + PermissionPattern.CREATE)
+    @SaCheckPermission(type = StpLoginType.ADMIN, value = PERM_PREFIX + PermPattern.CREATE)
     @Operation(summary = "新增")
     @PostMapping(value = "/create")
     public ApiResult<IdResponse<Long>> create(@RequestBody @Valid Admin${pascalCaseClassName}UpsertRequest request) {
@@ -72,7 +75,7 @@ public class Admin${pascalCaseClassName}Controller {
 #end
     }
 
-    @SaCheckPermission(type = StpLoginType.ADMIN, value = PERMISSION_PREFIX + PermissionPattern.UPDATE)
+    @SaCheckPermission(type = StpLoginType.ADMIN, value = PERM_PREFIX + PermPattern.UPDATE)
     @Operation(summary = "修改")
     @PostMapping(value = "/update")
     public ApiResult<Void> update(@RequestBody @Valid Admin${pascalCaseClassName}UpsertRequest request) {
@@ -82,7 +85,7 @@ public class Admin${pascalCaseClassName}Controller {
         return ApiResult.success();
     }
 
-    @SaCheckPermission(type = StpLoginType.ADMIN, value = PERMISSION_PREFIX + PermissionPattern.DELETE)
+    @SaCheckPermission(type = StpLoginType.ADMIN, value = PERM_PREFIX + PermPattern.DELETE)
     @Operation(summary = "删除")
     @PostMapping(value = "/delete")
     public ApiResult<Void> delete(@RequestBody @Valid IdRequest<Long> request) {

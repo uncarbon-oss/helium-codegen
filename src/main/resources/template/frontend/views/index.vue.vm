@@ -26,22 +26,36 @@ import type {
 } from '#/adapter/vxe-table';
 import type { ${pascalCaseClassName}Api } from '#/api';
 
-import {useVbenDrawer} from '@vben/common-ui';
+import { Page, useVbenDrawer } from '@vben/common-ui';
+import { Plus } from '@vben/icons';
 
-import {message} from 'antdv-next';
+import { Button, message } from 'antdv-next';
 
-import {useVbenVxeGrid} from '#/adapter/vxe-table';
+import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import {
+  delete${pascalCaseClassName},
+  get${pascalCaseClassName}Detail,
+  get${pascalCaseClassName}List,
+} from '#/api';
+import { $t } from '#/locales';
+import { confirmAction } from '#/utils/confirm';
+import { usePageAccess } from '#/hooks/use-page-access';
 
-import {delete${pascalCaseClassName},} from '#/api';
-import {confirmAction} from '#/utils/confirm';
-
-import {useColumns, useGridFormSchema} from './data';
+import { permPrefix, useColumns, useGridFormSchema } from './data';
+import Detail from './modules/detail.vue';
 import Form from './modules/form.vue';
+
+// 前端按钮权限判断
+const access = usePageAccess(permPrefix);
 
 const [FormDrawer, formDrawerApi] = useVbenDrawer({
   connectedComponent: Form,
   destroyOnClose: true,
   closeOnClickModal: false,
+});
+
+const [DetailDrawer, detailDrawerApi] = useVbenDrawer({
+  connectedComponent: Detail,
 });
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -50,7 +64,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     submitOnChange: false,
   },
   gridOptions: {
-    columns: useColumns(onActionClick),
+    columns: useColumns(onActionClick, access),
     height: 'auto',
     keepSource: true,
     proxyConfig: {
@@ -101,8 +115,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<${pascalCaseClassName}Api.${pascalCaseClassName}DTO>,
 });
 
-function onActionClick(e: OnActionClickParams<${pascalCaseClassName}Api.${pascalCaseClassName}DTO>) {
+function onActionClick(
+  e: OnActionClickParams<${pascalCaseClassName}Api.${pascalCaseClassName}DTO>,
+) {
   switch (e.code) {
+    case 'detail': {
+      detailDrawerApi.setData(e.row).open();
+      break;
+    }
     case 'delete': {
       onDelete(e.row);
       break;
@@ -155,11 +175,12 @@ function onCreate() {
     <FormDrawer @success="onRefresh" />
     <Grid>
       <template #toolbar-tools>
-        <Button type="primary" @click="onCreate">
+        <Button v-if="access.showCreate" type="primary" @click="onCreate">
           <Plus class="size-5" />
           {{ $t('ui.actionTitle.create') }}
         </Button>
       </template>
     </Grid>
+    <DetailDrawer />
   </Page>
 </template>

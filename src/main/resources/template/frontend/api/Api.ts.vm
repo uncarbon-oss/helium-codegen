@@ -1,10 +1,47 @@
 #macro (tsType $attrType)#if($attrType == 'String')string#elseif($attrType == 'Boolean')boolean#elseif($attrType == 'YesOrNoEnum')YesOrNoEnumValue#elseif($attrType == 'EnabledStatusEnum')EnabledStatusEnumValue#elseif($attrType == 'Instant' || $attrType == 'LocalDateTime' || $attrType == 'LocalDate' || $attrType == 'LocalTime')string#{else}number#end#end
-import type {PageParam, PageResult} from '#/api/common';
-import {requestClient} from '#/api/request';
-#if(${hasEnabledStatusEnum})
+#set($useEnabledStatusEnum = false)
+#set($useYesOrNoEnum = false)
+#foreach ($column in $columns)
+#if($column.columnName != $pk.columnName
+    && $column.columnName != "tenant_id"
+    && $column.columnName != "del_flag"
+    && $column.columnName != "created_at"
+    && $column.columnName != "created_by"
+    && $column.columnName != "updated_at"
+    && $column.columnName != "updated_by"
+)
+#if($column.attrType == 'EnabledStatusEnum')
+#set($useEnabledStatusEnum = true)
 #end
-#if(${hasYesOrNoEnum})
+#if($column.attrType == 'YesOrNoEnum')
+#set($useYesOrNoEnum = true)
 #end
+#end
+#end
+#if($useEnabledStatusEnum && $useYesOrNoEnum)
+import type {
+  EnabledStatusEnumValue,
+  PageParam,
+  PageResult,
+  YesOrNoEnumValue,
+} from '#/api/common';
+#elseif($useEnabledStatusEnum)
+import type {
+  EnabledStatusEnumValue,
+  PageParam,
+  PageResult,
+} from '#/api/common';
+#elseif($useYesOrNoEnum)
+import type {
+  PageParam,
+  PageResult,
+  YesOrNoEnumValue,
+} from '#/api/common';
+#else
+import type { PageParam, PageResult } from '#/api/common';
+#end
+
+import { requestClient } from '#/api/request';
 
 export namespace ${pascalCaseClassName}Api {
   /** 列表查询条件 */
@@ -122,7 +159,7 @@ async function update${pascalCaseClassName}(request: ${pascalCaseClassName}Api.U
  * @param id ID
  */
 async function delete${pascalCaseClassName}(id: string) {
-  return requestClient.post(`${API_PATH}/delete`, { ids: [id] });
+  return requestClient.post(`${API_PATH}/delete`, { id });
 }
 
 export {

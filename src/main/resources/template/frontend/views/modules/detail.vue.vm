@@ -1,0 +1,164 @@
+#set($useEnabledStatusEnum = false)
+#set($useYesOrNoEnum = false)
+#set($useLongText = false)
+#foreach ($column in $columns)
+#if($column.columnName != $pk.columnName
+    && $column.columnName != "tenant_id"
+    && $column.columnName != "del_flag"
+    && $column.columnName != "created_at"
+    && $column.columnName != "created_by"
+    && $column.columnName != "updated_at"
+    && $column.columnName != "updated_by"
+)
+#if($column.attrType == 'EnabledStatusEnum')
+#set($useEnabledStatusEnum = true)
+#end
+#if($column.attrType == 'YesOrNoEnum')
+#set($useYesOrNoEnum = true)
+#end
+#if($column.attrType == 'String' && $column.characterMaximumLength > 500)
+#set($useLongText = true)
+#end
+#end
+#end
+<script lang="ts" setup>
+import type { ${pascalCaseClassName}Api } from '#/api';
+
+import { ref } from 'vue';
+
+import { useVbenDrawer } from '@vben/common-ui';
+import { formatDateTime } from '@vben/utils';
+
+import {
+  Descriptions,
+  DescriptionsItem,
+  Spin,
+#if($useEnabledStatusEnum || $useYesOrNoEnum)
+  Tag,
+#end
+#if($useLongText)
+  TextArea,
+#end
+} from 'antdv-next';
+
+import { get${pascalCaseClassName}Detail } from '#/api';
+#if($useEnabledStatusEnum && $useYesOrNoEnum)
+import {
+  EnabledStatusEnum,
+  YesOrNoEnum,
+  type EnabledStatusEnumValue,
+  type YesOrNoEnumValue,
+} from '#/api/common';
+#elseif($useEnabledStatusEnum)
+import {
+  EnabledStatusEnum,
+  type EnabledStatusEnumValue,
+} from '#/api/common';
+#elseif($useYesOrNoEnum)
+import {
+  YesOrNoEnum,
+  type YesOrNoEnumValue,
+} from '#/api/common';
+#end
+import { $t } from '#/locales';
+
+const loading = ref(false);
+const detail = ref<${pascalCaseClassName}Api.${pascalCaseClassName}DTO>();
+
+const [Drawer, drawerApi] = useVbenDrawer<null | ${pascalCaseClassName}Api.${pascalCaseClassName}DTO>(
+  {
+    closeOnClickModal: true,
+    footer: false,
+
+    async onOpenChange(isOpen) {
+      if (isOpen) {
+        const data = drawerApi.getData();
+        // 先清空，避免加载中展示上一次的详情数据
+        detail.value = undefined;
+        if (!data?.id) return;
+        loading.value = true;
+        try {
+          detail.value = await get${pascalCaseClassName}Detail(data.id);
+        } finally {
+          loading.value = false;
+        }
+      }
+    },
+  },
+);
+
+defineExpose({ drawerApi });
+
+#if($useEnabledStatusEnum)
+/** 启用状态展示 */
+function enabledStatusTag(value: EnabledStatusEnumValue | undefined) {
+  return value === EnabledStatusEnum.ENABLED
+    ? { color: 'success', label: $t('common.enabled') }
+    : { color: 'error', label: $t('common.disabled') };
+}
+#end
+#if($useYesOrNoEnum)
+/** 是否标记展示 */
+function yesOrNoTag(value: YesOrNoEnumValue | undefined) {
+  return value === YesOrNoEnum.YES
+    ? { color: 'success', label: $t('common.yes') }
+    : { color: 'default', label: $t('common.no') };
+}
+#end
+</script>
+<template>
+  <Drawer :title="$t('common.detail')" class="w-[640px]">
+    <Spin :spinning="loading">
+      <Descriptions v-if="detail" bordered :column="2" size="small">
+        <DescriptionsItem label="创建时刻" :span="2">
+          {{ formatDateTime(detail.createdAt) }}
+        </DescriptionsItem>
+#foreach ($column in $columns)
+#if($column.columnName != $pk.columnName
+    && $column.columnName != "tenant_id"
+    && $column.columnName != "del_flag"
+    && $column.columnName != "created_at"
+    && $column.columnName != "created_by"
+    && $column.columnName != "updated_at"
+    && $column.columnName != "updated_by"
+)
+#if($column.attrType == 'EnabledStatusEnum')
+        <DescriptionsItem label='$column.comments'>
+          <Tag :color="enabledStatusTag(detail.$column.camelAttrName).color">
+            {{ enabledStatusTag(detail.$column.camelAttrName).label }}
+          </Tag>
+        </DescriptionsItem>
+#elseif($column.attrType == 'YesOrNoEnum')
+        <DescriptionsItem label='$column.comments'>
+          <Tag :color="yesOrNoTag(detail.$column.camelAttrName).color">
+            {{ yesOrNoTag(detail.$column.camelAttrName).label }}
+          </Tag>
+        </DescriptionsItem>
+#elseif($column.attrType == 'Instant' || $column.attrType == 'LocalDateTime' || $column.attrType == 'LocalDate')
+        <DescriptionsItem label='$column.comments'>
+          {{ formatDateTime(detail.$column.camelAttrName) }}
+        </DescriptionsItem>
+#elseif($column.attrType == 'Boolean')
+        <DescriptionsItem label='$column.comments'>
+          {{ detail.$column.camelAttrName ? $t('common.yes') : $t('common.no') }}
+        </DescriptionsItem>
+#elseif($column.attrType == 'String' && $column.characterMaximumLength > 500)
+        <!-- 可能是多行文本，用只读多行文本框渲染 -->
+        <DescriptionsItem label='$column.comments' :span="2">
+          <TextArea
+            :autosize="{ minRows: 1, maxRows: 6 }"
+            readonly
+            :value="detail.$column.camelAttrName ?? ''"
+          />
+        </DescriptionsItem>
+#else
+        <DescriptionsItem label='$column.comments'>
+          {{ detail.$column.camelAttrName }}
+        </DescriptionsItem>
+#end
+#end
+#end
+      </Descriptions>
+    </Spin>
+  </Drawer>
+</template>

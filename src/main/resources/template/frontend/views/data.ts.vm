@@ -1,22 +1,14 @@
-import type {VbenFormSchema} from '#/adapter/form';
-import type {OnActionClickFn, VxeTableGridColumns} from '#/adapter/vxe-table';
-import type {${pascalCaseClassName}Api} from '#/api';
-import {EnabledStatusEnum, YesOrNoEnum} from '#/api/common';
-#if(${hasEnabledStatusEnum})
-#end
-#if(${hasYesOrNoEnum})
-#end
 #set($nameField = $pk.camelAttrName)
 #set($nameTitle = 'ID')
 #set($nameFieldFound = false)
 #set($hasCreatedAt = false)
+#set($useEnabledStatusEnum = false)
+#set($useYesOrNoEnum = false)
 #foreach ($column in $columns)
 #if($column.columnName == 'created_at')
 #set($hasCreatedAt = true)
 #end
-#if(!$nameFieldFound
-    && $column.attrType == 'String'
-    && $column.columnName != $pk.columnName
+#if($column.columnName != $pk.columnName
     && $column.columnName != "tenant_id"
     && $column.columnName != "del_flag"
     && $column.columnName != "created_at"
@@ -24,11 +16,41 @@ import {EnabledStatusEnum, YesOrNoEnum} from '#/api/common';
     && $column.columnName != "updated_at"
     && $column.columnName != "updated_by"
 )
+#if($column.attrType == 'EnabledStatusEnum')
+#set($useEnabledStatusEnum = true)
+#end
+#if($column.attrType == 'YesOrNoEnum')
+#set($useYesOrNoEnum = true)
+#end
+#if(!$nameFieldFound && $column.attrType == 'String')
 #set($nameField = $column.camelAttrName)
 #set($nameTitle = $column.comments)
 #set($nameFieldFound = true)
 #end
 #end
+#end
+import type { VbenFormSchema } from '#/adapter/form';
+import type {
+  OnActionClickFn,
+  VxeTableGridColumns,
+} from '#/adapter/vxe-table';
+import type { ${pascalCaseClassName}Api } from '#/api';
+import type { PageAccess } from '#/hooks/use-page-access';
+
+#if($useEnabledStatusEnum && $useYesOrNoEnum)
+import { EnabledStatusEnum, YesOrNoEnum } from '#/api/common';
+#elseif($useEnabledStatusEnum)
+import { EnabledStatusEnum } from '#/api/common';
+#elseif($useYesOrNoEnum)
+import { YesOrNoEnum } from '#/api/common';
+#end
+import { $t } from '#/locales';
+
+/**
+ * 权限码前缀，对齐后端 PERM_PREFIX
+ */
+export const permPrefix = '${moduleName}:${kebabCaseClassName}:';
+
 /**
  * 上方查询条件
  */
@@ -48,19 +70,19 @@ export function useGridFormSchema(): VbenFormSchema[] {
 #if($column.attrType == 'YesOrNoEnum')
       component: 'Switch',
       componentProps: {
-        checkedChildren: '是',
+        checkedChildren: $t('common.yes'),
         checkedValue: YesOrNoEnum.YES,
         class: 'w-auto',
-        unCheckedChildren: '否',
+        unCheckedChildren: $t('common.no'),
         unCheckedValue: YesOrNoEnum.NO,
       },
 #elseif($column.attrType == 'EnabledStatusEnum')
       component: 'Switch',
       componentProps: {
-        checkedChildren: '启用',
+        checkedChildren: $t('common.enabled'),
         checkedValue: EnabledStatusEnum.ENABLED,
         class: 'w-auto',
-        unCheckedChildren: '禁用',
+        unCheckedChildren: $t('common.disabled'),
         unCheckedValue: EnabledStatusEnum.DISABLED,
       },
 #elseif($column.attrType == 'Instant' || $column.attrType == 'LocalDateTime')
@@ -97,9 +119,11 @@ export function useGridFormSchema(): VbenFormSchema[] {
 /**
  * 表格列
  * @param onActionClick 操作列点击回调
+ * @param access 按钮级权限包
  */
 export function useColumns<T = ${pascalCaseClassName}Api.${pascalCaseClassName}DTO>(
   onActionClick: OnActionClickFn<T>,
+  access: PageAccess,
 ): VxeTableGridColumns {
   return [
 #foreach ($column in $columns)
@@ -118,12 +142,12 @@ export function useColumns<T = ${pascalCaseClassName}Api.${pascalCaseClassName}D
         options: [
           {
             color: 'success',
-            label: '启用',
+            label: $t('common.enabled'),
             value: EnabledStatusEnum.ENABLED,
           },
           {
             color: 'error',
-            label: '禁用',
+            label: $t('common.disabled'),
             value: EnabledStatusEnum.DISABLED,
           },
         ],
@@ -134,12 +158,12 @@ export function useColumns<T = ${pascalCaseClassName}Api.${pascalCaseClassName}D
         options: [
           {
             color: 'success',
-            label: '是',
+            label: $t('common.yes'),
             value: YesOrNoEnum.YES,
           },
           {
             color: 'default',
-            label: '否',
+            label: $t('common.no'),
             value: YesOrNoEnum.NO,
           },
         ],
@@ -175,14 +199,18 @@ export function useColumns<T = ${pascalCaseClassName}Api.${pascalCaseClassName}D
           onClick: onActionClick,
         },
         name: 'CellOperation',
-        options: ['edit', 'delete'],
+        options: [
+          ...(access.has('read') ? ['detail'] : []),
+          ...(access.showUpdate ? ['edit'] : []),
+          ...(access.showDelete ? ['delete'] : []),
+        ],
       },
       field: 'operation',
       fixed: 'right',
       // 关闭溢出 tooltip
       showOverflow: false,
       title: '操作',
-      width: 140,
+      width: 180,
     },
   ];
 }
@@ -205,20 +233,20 @@ export function useFormSchema(): VbenFormSchema[] {
 #if($column.attrType == 'YesOrNoEnum')
       component: 'Switch',
       componentProps: {
-        checkedChildren: '是',
+        checkedChildren: $t('common.yes'),
         checkedValue: YesOrNoEnum.YES,
         class: 'w-auto',
-        unCheckedChildren: '否',
+        unCheckedChildren: $t('common.no'),
         unCheckedValue: YesOrNoEnum.NO,
       },
       defaultValue: YesOrNoEnum.NO,
 #elseif($column.attrType == 'EnabledStatusEnum')
       component: 'Switch',
       componentProps: {
-        checkedChildren: '启用',
+        checkedChildren: $t('common.enabled'),
         checkedValue: EnabledStatusEnum.ENABLED,
         class: 'w-auto',
-        unCheckedChildren: '禁用',
+        unCheckedChildren: $t('common.disabled'),
         unCheckedValue: EnabledStatusEnum.DISABLED,
       },
       defaultValue: EnabledStatusEnum.ENABLED,
