@@ -186,7 +186,7 @@ export function useColumns<T = ${pascalCaseClassName}Api.${pascalCaseClassName}D
       field: 'createdAt',
       formatter: 'formatDateTime',
       title: '创建时刻',
-      width: 200,
+      minWidth: 200,
     },
 #end
     {

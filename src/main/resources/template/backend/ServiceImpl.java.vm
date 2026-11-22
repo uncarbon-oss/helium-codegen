@@ -2,6 +2,7 @@ package ${packageName}.${moduleName}.service.impl;
 
 
 import cc.uncarbon.framework.helium.base.page.PageResult;
+import cc.uncarbon.framework.helium.db.mybatisplus.conditions.query.LambdaQueryWrapperX;
 import ${packageName}.commons.constant.SQLSegment;
 import ${packageName}.commons.exception.NoRecordException;
 import ${packageName}.${moduleName}.dal.entity.${pascalCaseClassName}Entity;
@@ -12,8 +13,6 @@ import ${packageName}.${moduleName}.model.valueobj.${pascalCaseClassName}DTO;
 import ${packageName}.${moduleName}.service.${pascalCaseClassName}Service;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.text.CharSequenceUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -22,7 +21,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collection;
 import java.util.List;
-import java.util.Objects;
 #if(${hasBigDecimal})
 import java.math.BigDecimal;
 #end
@@ -50,7 +48,7 @@ public class ${pascalCaseClassName}ServiceImpl implements ${pascalCaseClassName}
     public PageResult<${pascalCaseClassName}DTO> adminList(Admin${pascalCaseClassName}ListQuery query) {
         Page<${pascalCaseClassName}Entity> entityPage = ${camelCaseClassName}Mapper.selectPage(
                 new Page<>(query.getPageNum(), query.getPageSize()),
-                new LambdaQueryWrapper<${pascalCaseClassName}Entity>()
+                new LambdaQueryWrapperX<${pascalCaseClassName}Entity>()
 #if(${useQueryFormSchema})
 #foreach ($column in $columns)
 #if($column.columnName != $pk.columnName
@@ -63,15 +61,15 @@ public class ${pascalCaseClassName}ServiceImpl implements ${pascalCaseClassName}
 )
                         // $column.comments
 #if($column.attrType == 'String')
-                        .like(CharSequenceUtil.isNotBlank(query.get${column.pascalAttrName}()), ${pascalCaseClassName}Entity::get$column.pascalAttrName, CharSequenceUtil.cleanBlank(query.get${column.pascalAttrName}()))
+                        .likeIfPresent(${pascalCaseClassName}Entity::get$column.pascalAttrName, query.get${column.pascalAttrName}())
 #else
-                        .eq(Objects.nonNull(query.get${column.pascalAttrName}()), ${pascalCaseClassName}Entity::get$column.pascalAttrName, query.get${column.pascalAttrName}())
+                        .eqIfPresent(${pascalCaseClassName}Entity::get$column.pascalAttrName, query.get${column.pascalAttrName}())
 #end
 #end
 #end
 #end
                         // 时间区间
-                        .between(Objects.nonNull(query.getBeginAt()) && Objects.nonNull(query.getEndAt()), ${pascalCaseClassName}Entity::getCreatedAt, query.getBeginAt(), query.getEndAt())
+                        .betweenIfPresent(${pascalCaseClassName}Entity::getCreatedAt, query.getBeginAt(), query.getEndAt())
                         // 排序
                         .orderByDesc(${pascalCaseClassName}Entity::getId)
         );
@@ -169,7 +167,7 @@ public class ${pascalCaseClassName}ServiceImpl implements ${pascalCaseClassName}
      */
     private void checkExistence(Long id) {
         boolean exists = ${camelCaseClassName}Mapper.exists(
-                new LambdaQueryWrapper<${pascalCaseClassName}Entity>()
+                new LambdaQueryWrapperX<${pascalCaseClassName}Entity>()
                         .select(${pascalCaseClassName}Entity::getId)
                         .eq(${pascalCaseClassName}Entity::getId, id)
                         .last(SQLSegment.LIMIT_1)
@@ -183,19 +181,14 @@ public class ${pascalCaseClassName}ServiceImpl implements ${pascalCaseClassName}
     private void checkRepeat(Admin${pascalCaseClassName}UpsertRequest request) {
         /*
         视业务解禁、修改本段代码
-        var entity = ${camelCaseClassName}Mapper.selectOne(new LambdaQueryWrapper<${pascalCaseClassName}Entity>()
-                // 仅取主键ID
-                .select(${pascalCaseClassName}Entity::getId)
+        boolean exists = ${camelCaseClassName}Mapper.exists(new LambdaQueryWrapperX<${pascalCaseClassName}Entity>()
                 // 并非原地更新
-                .ne(Objects.nonNull(request.getId()), ${pascalCaseClassName}Entity::getId, request.getId())
+                .neIfPresent(${pascalCaseClassName}Entity::getId, request.getId())
                 // 编码相同
                 .eq(${pascalCaseClassName}Entity::getCode, request.getCode())
                 .last(SQLSegment.LIMIT_1)
         );
-
-        if (entity != null) {
-            throw new HasRepeatRecordException("已存在相同的编码");
-        }
+        HasRepeatRecordException.throwIfTrue(exists, "已存在相同的编码");
         */
     }
 
