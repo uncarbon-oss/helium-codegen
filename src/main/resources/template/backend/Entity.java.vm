@@ -1,45 +1,56 @@
-package ${package}.${moduleName}.entity;
+package ${packageName}.${moduleName}.dal.entity;
 
-import cc.uncarbon.framework.crud.entity.HelioBaseEntity;
+
+#set($parentEntityClass = "AbstractTenantGenericEntity")
+#if(${tableName.endsWith("_relation")})
+#set($parentEntityClass = "AbstractTenantRelationEntity")
+import cc.uncarbon.framework.helium.db.entity.AbstractTenantRelationEntity;
+#else
+import cc.uncarbon.framework.helium.db.entity.AbstractTenantGenericEntity;
+#end
+import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import lombok.*;
-import lombok.experimental.Accessors;
-import lombok.experimental.SuperBuilder;
-#if(${helioFrameworkVersion} == 'v2')
 import io.swagger.v3.oas.annotations.media.Schema;
-#end
-#if(${helioFrameworkVersion} == 'v1')
-import io.swagger.annotations.ApiModelProperty;
-#end
-import java.time.LocalDate;
-import java.time.LocalDateTime;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+import lombok.experimental.Accessors;
+
+import java.io.Serial;
 #if(${hasBigDecimal})
 import java.math.BigDecimal;
 #end
-#if(${useYesOrNoEnum})
-import cc.uncarbon.framework.core.enums.YesOrNoEnum;
+#if(${hasYesOrNoEnum})
+import cc.uncarbon.framework.helium.db.enums.YesOrNoEnum;
 #end
-#if(${useEnabledStatusEnum})
-import cc.uncarbon.framework.core.enums.EnabledStatusEnum;
+#if(${hasEnabledStatusEnum})
+import cc.uncarbon.framework.helium.db.enums.EnabledStatusEnum;
 #end
-
 
 /**
  * ${comments}
  */
-@EqualsAndHashCode(callSuper = true)
-@Accessors(chain = true)
-@SuperBuilder
-@AllArgsConstructor
-@NoArgsConstructor
-@Data
 @TableName(value = "${tableName}")
-public class ${className}Entity extends HelioBaseEntity<Long> {
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Accessors(chain = true)
+@EqualsAndHashCode(callSuper = true)
+public class ${pascalCaseClassName}Entity extends ${parentEntityClass} {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+
+    @Schema(description = "主键ID")
+    @TableId(type = IdType.${idType})
+    private Long id;
 #foreach ($column in $columns)
 #if($column.columnName != $pk.columnName
 && $column.columnName != "tenant_id"
-&& $column.columnName != "revision"
 && $column.columnName != "del_flag"
 && $column.columnName != "created_at"
 && $column.columnName != "created_by"
@@ -47,12 +58,7 @@ public class ${className}Entity extends HelioBaseEntity<Long> {
 && $column.columnName != "updated_by"
 )
 
-#if(${helioFrameworkVersion} == 'v2')
     @Schema(description = "$column.comments")
-#end
-#if(${helioFrameworkVersion} == 'v1')
-    @ApiModelProperty(value = "$column.comments")
-#end
     @TableField(value = "$column.columnName")
     private $column.attrType $column.camelAttrName;
 #end
