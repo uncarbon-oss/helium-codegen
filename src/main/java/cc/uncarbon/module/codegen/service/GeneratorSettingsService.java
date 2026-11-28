@@ -1,20 +1,17 @@
 package cc.uncarbon.module.codegen.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import cc.uncarbon.module.codegen.model.setting.GeneratorSettings;
 import org.springframework.stereotype.Service;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileWriter;
-import java.io.IOException;
-import java.io.Writer;
+import java.io.*;
 
 @Service
 public class GeneratorSettingsService {
 
     private static final String SETTINGS_FILE = System.getProperty("user.dir") + File.separator + "generator-settings.json";
-    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+    private static final JsonMapper OBJECT_MAPPER = JsonMapper.builder().build();
 
     public GeneratorSettings getSettings() {
         File file = new File(SETTINGS_FILE);
@@ -23,7 +20,7 @@ public class GeneratorSettingsService {
         }
         try (FileInputStream fis = new FileInputStream(file)) {
             return OBJECT_MAPPER.readValue(fis, GeneratorSettings.class);
-        } catch (IOException e) {
+        } catch (IOException | JacksonException e) {
             return new GeneratorSettings();
         }
     }
@@ -31,7 +28,7 @@ public class GeneratorSettingsService {
     public void saveSettings(GeneratorSettings settings) {
         try (Writer writer = new FileWriter(SETTINGS_FILE)) {
             OBJECT_MAPPER.writerWithDefaultPrettyPrinter().writeValue(writer, settings);
-        } catch (IOException e) {
+        } catch (IOException | JacksonException e) {
             throw new RuntimeException("保存设置文件失败", e);
         }
     }

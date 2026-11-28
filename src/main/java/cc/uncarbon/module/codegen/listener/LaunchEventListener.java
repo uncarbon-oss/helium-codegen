@@ -1,7 +1,7 @@
 package cc.uncarbon.module.codegen.listener;
 
 import cn.hutool.core.util.StrUtil;
-import org.springframework.boot.web.context.WebServerInitializedEvent;
+import org.springframework.boot.web.server.context.WebServerInitializedEvent;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.event.EventListener;
 import org.springframework.core.annotation.Order;
