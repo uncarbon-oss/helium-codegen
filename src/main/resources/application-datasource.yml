@@ -6,7 +6,7 @@ spring:
     dynamic:
       # 方便快速切换数据源
       primary: mysql
-      # 指定一下数据源类型
+      # 指定一下数据源类型  mysql 或 postgresql
       databaseArch: mysql
       datasource:
         # MySQL 数据源

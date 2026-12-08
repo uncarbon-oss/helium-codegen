@@ -19,6 +19,7 @@ longtext: String
 date: LocalDate
 datetime: LocalDateTime
 timestamp: Instant
+timestamptz: Instant
 int8: Long
 int4: Integer
 int2: Integer

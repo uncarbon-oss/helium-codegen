@@ -125,7 +125,7 @@ public class ${pascalCaseClassName}ServiceImpl implements ${pascalCaseClassName}
 
     /*
     ----------------------------------------------------------------
-                        私有方法 private methods
+                        私有方法
     ----------------------------------------------------------------
      */
 
